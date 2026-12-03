@@ -61,7 +61,21 @@ to `~/Library/Logs/SafariRouter.log`.
 
 ## Install
 
-Building needs only the Xcode Command Line Tools.
+With Homebrew:
+
+```bash
+brew install --cask bglezseoane/tap/safari-router
+```
+
+Safari Router is not notarized by Apple, so macOS blocks its first launch. To
+allow it, either open System Settings > Privacy & Security and click "Open
+Anyway" after trying to launch it, or run:
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/Safari Router.app"
+```
+
+Or from source, which needs only the Xcode Command Line Tools:
 
 ```bash
 scripts/build_app.sh --install
@@ -79,8 +93,8 @@ Opening the app again brings that window back; it is also where you quit the
 app.
 
 The app is ad-hoc signed and the signature changes on every build, so after
-reinstalling you have to remove Safari Router from the Accessibility list and
-add it again.
+updating or reinstalling you have to remove Safari Router from the
+Accessibility list and add it again.
 
 ## How it works
 
