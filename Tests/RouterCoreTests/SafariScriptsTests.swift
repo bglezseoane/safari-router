@@ -1,0 +1,86 @@
+import Foundation
+import Testing
+
+@testable import RouterCore
+
+private let nastyURL = #"https://example.com/?q="a"\b"#
+
+private var allScripts: [String] {
+    [
+        SafariScripts.listProfileMenuTitles,
+        SafariScripts.openInExistingWindow(profile: "Side", url: nastyURL),
+        SafariScripts.openInExistingPrivateWindow(profiles: ["Personal", "Side"], url: nastyURL),
+        SafariScripts.openInNewWindow(profileIndex: 3, url: nastyURL),
+        SafariScripts.openInNewWindow(profileIndex: nil, url: nastyURL),
+    ]
+}
+
+@Test func literalEscapesQuotesAndBackslashes() {
+    #expect(SafariScripts.literal(#"a"b\c"#) == #""a\"b\\c""#)
+}
+
+@Test func openInNewWindowUsesPositionOnly() {
+    let script = SafariScripts.openInNewWindow(profileIndex: 3, url: "https://example.com")
+    #expect(
+        script.contains(
+            "menu item 3 of menu 1 of menu item 1 of menu 1 of menu bar item 3 of menu bar 1"))
+    #expect(!script.contains("Nueva"))
+    #expect(!script.contains("New Window"))
+}
+
+@Test func privateUsesItemTwo() {
+    let script = SafariScripts.openInNewWindow(profileIndex: nil, url: "https://example.com")
+    #expect(script.contains("click menu item 2 of menu 1 of menu bar item 3 of menu bar 1"))
+}
+
+@Test func urlIsEmbeddedAsLiteral() {
+    let escaped = SafariScripts.literal(nastyURL)
+    for script in allScripts.dropFirst() {
+        #expect(script.contains(escaped))
+        #expect(!script.replacingOccurrences(of: escaped, with: "").contains(#"q="a""#))
+    }
+}
+
+@Test func profileNameIsEmbeddedAsLiteral() {
+    let script = SafariScripts.openInExistingWindow(profile: #"Wo"rk"#, url: "https://example.com")
+    #expect(script.contains(#""Wo\"rk""#))
+    #expect(!script.contains(#""Wo"rk""#))
+}
+
+@Test func noFixedDelays() throws {
+    let regex = try NSRegularExpression(pattern: #"delay ([0-9.]+)"#)
+    for script in allScripts {
+        let range = NSRange(script.startIndex..., in: script)
+        for match in regex.matches(in: script, range: range) {
+            let value = Double(script[Range(match.range(at: 1), in: script)!])!
+            #expect(value <= 0.1)
+        }
+        // Every wait is a bounded poll, so each delay sits inside a repeat.
+        #expect(script.components(separatedBy: "delay").count - 1
+            == script.components(separatedBy: "repeat until").count - 1)
+    }
+}
+
+@Test func existingWindowChecksBothNameForms() {
+    let script = SafariScripts.openInExistingWindow(profile: "Side", url: "https://example.com")
+    #expect(script.contains(#"is "Side""#))
+    #expect(script.contains(#"starts with "Side — ""#))
+}
+
+@Test func privateWindowExcludesEveryProfile() {
+    let script = SafariScripts.openInExistingPrivateWindow(
+        profiles: ["Personal", "Side"], url: "https://example.com")
+    for profile in ["Personal", "Side"] {
+        #expect(script.contains("is \"\(profile)\""))
+        #expect(script.contains("starts with \"\(profile) — \""))
+    }
+}
+
+@Test func reuseScriptsIgnoreWindowsWithoutTabs() {
+    #expect(
+        SafariScripts.openInExistingWindow(profile: "Side", url: "https://example.com")
+            .contains("count of tabs of w"))
+    #expect(
+        SafariScripts.openInExistingPrivateWindow(profiles: ["Side"], url: "https://example.com")
+            .contains("count of tabs of w"))
+}
