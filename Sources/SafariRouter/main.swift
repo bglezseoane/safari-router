@@ -38,4 +38,9 @@ let arguments = Array(CommandLine.arguments.dropFirst())
 if arguments.first?.hasPrefix("--") == true {
     exit(runDebugCommand(arguments))
 }
-print("Safari Router \(version)")
+
+let delegate = AppDelegate()
+NSApplication.shared.delegate = delegate
+// No Dock icon and no menu bar: the app only reacts to links.
+NSApplication.shared.setActivationPolicy(.accessory)
+NSApplication.shared.run()
