@@ -8,14 +8,15 @@
 public enum SafariScripts {
     private static let fileMenu = "menu 1 of menu bar item 3 of menu bar 1"
 
-    /// Launches Safari if needed and waits for its menu bar.
+    /// Launches Safari if needed and waits for its File menu. The menu bar
+    /// exists before its menus are filled in, so the first item is the signal.
     private static let waitForSafari = """
         tell application "Safari" to launch
         tell application "System Events"
             set tries to 0
-            repeat until (exists menu bar 1 of process "Safari")
+            repeat until (exists menu item 1 of \(fileMenu) of process "Safari")
                 set tries to tries + 1
-                if tries > 50 then error "Safari menu bar not available"
+                if tries > 50 then error "Safari menus not available"
                 delay 0.1
             end repeat
         end tell

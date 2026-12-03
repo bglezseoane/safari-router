@@ -54,7 +54,10 @@ private final class PickerPanel: NSPanel, NSWindowDelegate {
         background.addSubview(list)
         contentView = background
 
-        list.onChoose = { [weak self] index in self?.finish(index.map { self!.targets[$0] }) }
+        list.onChoose = { [weak self] index in
+            guard let self else { return }
+            self.finish(index.map { self.targets[$0] })
+        }
         makeFirstResponder(list)
         setFrameOrigin(Self.origin(for: frame.size))
     }

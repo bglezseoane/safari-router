@@ -25,6 +25,17 @@ private var allScripts: [String] {
     }
 }
 
+/// Right after Safari launches its menu bar exists before the menus are
+/// filled in, so the scripts wait for the File menu's first item.
+@Test func waitsForTheFileMenuToBePopulated() {
+    for script in allScripts {
+        #expect(
+            script.contains(
+                "repeat until (exists menu item 1 of menu 1 of menu bar item 3 of menu bar 1 of process \"Safari\")"
+            ))
+    }
+}
+
 @Test func literalEscapesQuotesAndBackslashes() {
     #expect(SafariScripts.literal(#"a"b\c"#) == #""a\"b\\c""#)
 }
