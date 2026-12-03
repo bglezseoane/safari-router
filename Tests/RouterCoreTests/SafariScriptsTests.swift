@@ -15,6 +15,16 @@ private var allScripts: [String] {
     ]
 }
 
+/// Compiling catches syntax errors and reserved words used as variables,
+/// without running anything against Safari.
+@Test func allScriptsCompile() {
+    for source in allScripts {
+        var error: NSDictionary?
+        let compiled = NSAppleScript(source: source)?.compileAndReturnError(&error)
+        #expect(compiled == true, "\(error ?? [:])\n\(source)")
+    }
+}
+
 @Test func literalEscapesQuotesAndBackslashes() {
     #expect(SafariScripts.literal(#"a"b\c"#) == #""a\"b\\c""#)
 }

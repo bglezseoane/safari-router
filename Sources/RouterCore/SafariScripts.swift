@@ -60,13 +60,13 @@ public enum SafariScripts {
             ?? "menu item 2 of \(fileMenu)"
         return """
             \(waitForSafari)
-            tell application "Safari" to set before to count of windows
+            tell application "Safari" to set windowCount to count of windows
             tell application "System Events" to tell process "Safari"
                 click \(item)
             end tell
             tell application "Safari"
                 set tries to 0
-                repeat until (count of windows) > before
+                repeat until (count of windows) > windowCount
                     set tries to tries + 1
                     if tries > 30 then error "Safari did not open a new window"
                     delay 0.1
