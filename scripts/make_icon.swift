@@ -136,6 +136,12 @@ iconutil.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")
 iconutil.arguments = ["-c", "icns", iconset.path, "-o", output.path]
 try iconutil.run()
 iconutil.waitUntilExit()
+
+// A plain PNG of the same drawing, for the README.
+let preview = root.appendingPathComponent("Resources/AppIcon.png")
+try? FileManager.default.removeItem(at: preview)
+try FileManager.default.copyItem(
+    at: iconset.appendingPathComponent("icon_128x128@2x.png"), to: preview)
 try? FileManager.default.removeItem(at: iconset)
 
 guard iconutil.terminationStatus == 0 else { fatalError("iconutil failed") }

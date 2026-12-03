@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="Resources/AppIcon.png" width="128" height="128" alt="Safari Router icon">
+</p>
+
 # Safari Router
 
 A macOS app that acts as the default browser and opens each link in the Safari
@@ -95,7 +99,7 @@ word, that word would be lost.
 
 ```bash
 scripts/test.sh                  # unit tests
-swift scripts/make_icon.swift    # regenerate Resources/AppIcon.icns
+swift scripts/make_icon.swift    # regenerate Resources/AppIcon.icns and .png
 swift run SafariRouter --profiles
 swift run SafariRouter --open https://example.com Personal
 ```
