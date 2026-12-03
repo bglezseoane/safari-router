@@ -82,7 +82,7 @@ func drawIcon() {
     tail.fill()
 
     // Three blades fanning out towards the north-east.
-    let blades: [(CGFloat, UInt32)] = [(-34, 0x34C759), (34, 0xFF9F0A), (0, 0xFF3B30)]
+    let blades: [(CGFloat, UInt32)] = [(-52, 0x34C759), (52, 0xFF9F0A), (0, 0xFF3B30)]
     for (degrees, hex) in blades {
         let blade = NSBezierPath()
         blade.move(to: point(degrees == 0 ? 262 : 232, degrees))
