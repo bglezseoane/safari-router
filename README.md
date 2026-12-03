@@ -1,102 +1,104 @@
 # Safari Router
 
-App de macOS que hace de navegador por defecto y abre cada enlace en el perfil
-de Safari que le corresponde según unas reglas. Lo que no casa con ninguna
-regla va a un perfil de reserva, y el modo privado es un destino más.
+A macOS app that acts as the default browser and opens each link in the Safari
+profile your rules assign to it. Links that match no rule go to a fallback
+profile, and private browsing is a destination like any other.
 
-No tiene ventana ni icono en el Dock: solo reacciona a los enlaces que se
-pulsan en otras apps. Los enlaces pulsados dentro de Safari no pasan por ella.
+It has no window and no Dock icon: it only reacts to links clicked in other
+apps. Links clicked inside Safari do not go through it.
 
-## Reglas
+## Rules
 
-Se leen de `~/.config/safari-router/rules.json` en cada enlace, así que los
-cambios se aplican sin reiniciar nada.
+Rules live in `~/.config/safari-router/rules.json` and are read on every link,
+so changes apply without restarting anything.
 
 ```json
 {
   "fallback": "Personal",
   "pickerModifier": "option",
   "rules": [
-    { "match": "*.acme.com", "target": "Work" },
-    { "match": "github.com/acme-*/*", "target": "School" },
-    { "match": "*.bancoejemplo.es", "target": "private" }
+    { "match": "*.example.com", "target": "Work" },
+    { "match": "github.com/my-org/*", "target": "Work" },
+    { "match": "*.mybank.com", "target": "private" }
   ]
 }
 ```
 
-- `fallback`: perfil para lo que no casa con ninguna regla.
-- `rules`: se evalúan en orden y gana la primera que casa.
-- `target`: nombre de un perfil tal como aparece en Safari, o `private`.
-- `pickerModifier`: tecla del selector (`option`, `shift`, `control`,
-  `command` o `function`). Por defecto, `option`.
+- `fallback`: the profile for links that match no rule.
+- `rules`: evaluated in order; the first match wins.
+- `target`: a profile name as shown in Safari, or `private`.
+- `pickerModifier`: the key that brings up the picker (`option`, `shift`,
+  `control`, `command` or `function`). Defaults to `option`.
 
-Cómo casa `match`:
+How `match` works:
 
-- No distingue mayúsculas y debe casar la cadena entera.
-- `*` vale por cualquier secuencia de caracteres, `/` incluida.
-- Sin `/`, se compara con el dominio: `github.com` casa cualquier ruta de
-  `github.com`, pero no `gist.github.com`.
-- Con `/`, se compara con dominio y ruta, sin esquema, puerto, parámetros ni
-  ancla: `github.com/foo` no casa `github.com/foo/bar`; para eso,
-  `github.com/foo/*`.
-- Un patrón que empieza por `*.` casa también el dominio desnudo:
-  `*.acme.com` casa `acme.com`.
+- It is case-insensitive and must match the whole string.
+- `*` stands for any run of characters, `/` included.
+- Without a `/`, it is compared with the host: `github.com` matches any path
+  on `github.com`, but not `gist.github.com`.
+- With a `/`, it is compared with host and path, leaving out the scheme, port,
+  query and fragment: `github.com/foo` does not match `github.com/foo/bar`;
+  use `github.com/foo/*` for that.
+- A pattern starting with `*.` also matches the bare domain: `*.example.com`
+  matches `example.com`.
 
-## Selector
+## Picker
 
-Con la tecla de `pickerModifier` pulsada al hacer clic en un enlace aparece
-junto al cursor una lista con los perfiles y «Privado». Se elige con el número,
-con las flechas e Intro o con un clic; Esc o un clic fuera lo cancelan.
+Hold the `pickerModifier` key while clicking a link and a small list appears
+next to the pointer with every profile plus the private window. Choose with the
+number key, with the arrow keys and Return, or with a click; Esc or a click
+elsewhere cancels.
 
-## Si algo falla
+## When something goes wrong
 
-El enlace nunca se pierde: se abre en Safari tal cual y una notificación dice
-por qué (perfil inexistente, reglas inválidas, permisos). Cada decisión queda
-anotada en `~/Library/Logs/SafariRouter.log`.
+A link is never lost: it opens in Safari as is and a notification says why
+(unknown profile, invalid rules, missing permission). Every decision is logged
+to `~/Library/Logs/SafariRouter.log`.
 
-## Instalación
+## Install
 
-Solo necesita las Command Line Tools de Xcode.
+Building needs only the Xcode Command Line Tools.
 
 ```bash
 scripts/build_app.sh --install
 ```
 
-Después, abrir Safari Router desde Aplicaciones. Su ventana muestra el estado y
-ofrece los tres pasos de configuración:
+Then open Safari Router from Applications. Its window shows the current status
+and offers the three setup steps:
 
-1. Ponerla como navegador por defecto.
-2. Darle acceso de Accesibilidad. Además, con el primer enlace macOS pedirá
-   permiso para que controle Safari y System Events.
-3. Crear el archivo de reglas de ejemplo.
+1. Set it as the default browser.
+2. Grant it Accessibility access. On the first link, macOS also asks for
+   permission to control Safari and System Events.
+3. Create an example rules file.
 
-Abrir la app de nuevo vuelve a mostrar esa ventana, que también permite
-cerrarla del todo.
+Opening the app again brings that window back; it is also where you quit the
+app.
 
-La firma es ad hoc y cambia en cada compilación, así que tras reinstalar hay
-que quitar Safari Router de Accesibilidad y volver a añadirla.
+The app is ad-hoc signed and the signature changes on every build, so after
+reinstalling you have to remove Safari Router from the Accessibility list and
+add it again.
 
-## Cómo funciona
+## How it works
 
-Safari no ofrece ninguna API para los perfiles. La app pulsa por
-Accesibilidad los elementos del menú Archivo que abren una ventana de cada
-perfil o una privada, y carga la URL por AppleScript. Si ya hay una ventana del
-perfil, abre una pestaña en ella: Safari antepone el nombre del perfil al
-título de sus ventanas, y las que no llevan ninguno son privadas.
+Safari has no API for profiles. The app uses Accessibility to click the File
+menu items that open a window for a profile or a private window, and loads the
+URL through AppleScript. If a window of that profile is already open, it adds a
+tab there instead: Safari prefixes its window titles with the profile name, and
+windows without one are private.
 
-Los elementos del menú se localizan por posición y no por nombre, por lo que
-funciona con el sistema en cualquier idioma. Los nombres de los perfiles se
-obtienen quitando a los títulos del menú la parte que comparten; si todos los
-perfiles empezasen o acabasen por la misma palabra, esa palabra se perdería.
+Menu items are found by position rather than by title, so it works in any
+system language. Profile names are obtained by removing from the menu titles
+the wording they all share; if every profile started or ended with the same
+word, that word would be lost.
 
-## Desarrollo
+## Development
 
 ```bash
-scripts/test.sh                  # tests unitarios
-swift scripts/make_icon.swift    # regenera Resources/AppIcon.icns
+scripts/test.sh                  # unit tests
+swift scripts/make_icon.swift    # regenerate Resources/AppIcon.icns
 swift run SafariRouter --profiles
 swift run SafariRouter --open https://example.com Personal
 ```
 
-Los tests se lanzan con `scripts/test.sh` porque `swift test` a secas los
-compila pero no los ejecuta sin Xcode.
+Tests run through `scripts/test.sh` because plain `swift test` builds them but
+does not run them without Xcode.

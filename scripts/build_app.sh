@@ -9,11 +9,15 @@ cd "$(dirname "$0")/.."
 APP="build/Safari Router.app"
 INSTALLED="/Applications/Safari Router.app"
 
-swift build -c release
+# SWIFT_BUILD_FLAGS passes extra flags to SwiftPM, e.g. --disable-sandbox when
+# building inside another sandbox such as Homebrew's.
+# shellcheck disable=SC2086
+swift build -c release ${SWIFT_BUILD_FLAGS:-}
 
 rm -rf "${APP}"
 mkdir -p "${APP}/Contents/MacOS" "${APP}/Contents/Resources"
-cp "$(swift build -c release --show-bin-path)/SafariRouter" "${APP}/Contents/MacOS/"
+# shellcheck disable=SC2086
+cp "$(swift build -c release ${SWIFT_BUILD_FLAGS:-} --show-bin-path)/SafariRouter" "${APP}/Contents/MacOS/"
 cp Resources/Info.plist "${APP}/Contents/"
 cp Resources/AppIcon.icns "${APP}/Contents/Resources/"
 
