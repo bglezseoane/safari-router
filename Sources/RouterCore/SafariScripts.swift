@@ -85,7 +85,8 @@ public enum SafariScripts {
         "n is \(literal(profile)) or n starts with \(literal(profile + " — "))"
     }
 
-    /// Windows without tabs (Settings and the like) are skipped.
+    /// Windows without tabs (Settings and the like) are skipped. A minimized
+    /// window is restored, or the new tab would stay hidden in the Dock.
     private static func reuseScript(condition: String, url: String) -> String {
         """
         \(waitForSafari)
@@ -98,6 +99,7 @@ public enum SafariScripts {
                     end considering
                     if wanted then
                         tell w to set current tab to (make new tab with properties {URL:\(literal(url))})
+                        set miniaturized of w to false
                         set index of w to 1
                         activate
                         return true

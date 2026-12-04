@@ -97,6 +97,16 @@ private var allScripts: [String] {
     }
 }
 
+/// A reused window may sit minimized in the Dock; the new tab must be seen.
+@Test func reuseScriptsRestoreMinimizedWindows() {
+    for script in [
+        SafariScripts.openInExistingWindow(profile: "Side", url: "https://example.com"),
+        SafariScripts.openInExistingPrivateWindow(profiles: ["Side"], url: "https://example.com"),
+    ] {
+        #expect(script.contains("set miniaturized of w to false"))
+    }
+}
+
 @Test func reuseScriptsIgnoreWindowsWithoutTabs() {
     #expect(
         SafariScripts.openInExistingWindow(profile: "Side", url: "https://example.com")
