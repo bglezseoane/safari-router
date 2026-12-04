@@ -38,14 +38,15 @@ struct SafariDriver {
             {
                 return
             }
-            _ = try run(SafariScripts.openInNewWindow(profileIndex: position + 1, url: address))
+            _ = try run(
+                SafariScripts.openInNewWindow(profile: name, at: position + 1, url: address))
         case .privateWindow:
             if try run(
                 SafariScripts.openInExistingPrivateWindow(profiles: profiles, url: address)
             ).booleanValue {
                 return
             }
-            _ = try run(SafariScripts.openInNewWindow(profileIndex: nil, url: address))
+            _ = try run(SafariScripts.openInNewPrivateWindow(profiles: profiles, url: address))
         }
     }
 

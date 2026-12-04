@@ -10,9 +10,38 @@ private var allScripts: [String] {
         SafariScripts.listProfileMenuTitles,
         SafariScripts.openInExistingWindow(profile: "Side", url: nastyURL),
         SafariScripts.openInExistingPrivateWindow(profiles: ["Personal", "Side"], url: nastyURL),
-        SafariScripts.openInNewWindow(profileIndex: 3, url: nastyURL),
-        SafariScripts.openInNewWindow(profileIndex: nil, url: nastyURL),
+        SafariScripts.openInNewWindow(profile: "Side", at: 3, url: nastyURL),
+        SafariScripts.openInNewPrivateWindow(profiles: ["Personal", "Side"], url: nastyURL),
     ]
+}
+
+private var newWindowScripts: [String] {
+    Array(allScripts.suffix(2))
+}
+
+/// A background Safari, or one restoring its last session, may put another
+/// window in front of the one just opened, so the URL must go to the window
+/// that is new, never to whichever window is first.
+@Test func newWindowIsFoundByIdNotByOrder() {
+    for script in newWindowScripts {
+        #expect(script.contains("id of every window"))
+        #expect(!script.contains("of window 1"))
+        #expect(!script.contains("count of windows"))
+    }
+}
+
+@Test func newProfileWindowMustBelongToTheProfile() {
+    let script = SafariScripts.openInNewWindow(profile: "Side", at: 3, url: "https://example.com")
+    #expect(script.contains(#"is "Side""#))
+    #expect(script.contains(#"starts with "Side — ""#))
+}
+
+@Test func newPrivateWindowMustBelongToNoProfile() {
+    let script = SafariScripts.openInNewPrivateWindow(
+        profiles: ["Personal", "Side"], url: "https://example.com")
+    for profile in ["Personal", "Side"] {
+        #expect(script.contains("is \"\(profile)\""))
+    }
 }
 
 /// Compiling catches syntax errors and reserved words used as variables,
@@ -41,7 +70,7 @@ private var allScripts: [String] {
 }
 
 @Test func openInNewWindowUsesPositionOnly() {
-    let script = SafariScripts.openInNewWindow(profileIndex: 3, url: "https://example.com")
+    let script = SafariScripts.openInNewWindow(profile: "Side", at: 3, url: "https://example.com")
     #expect(
         script.contains(
             "menu item 3 of menu 1 of menu item 1 of menu 1 of menu bar item 3 of menu bar 1"))
@@ -50,7 +79,7 @@ private var allScripts: [String] {
 }
 
 @Test func privateUsesItemTwo() {
-    let script = SafariScripts.openInNewWindow(profileIndex: nil, url: "https://example.com")
+    let script = SafariScripts.openInNewPrivateWindow(profiles: ["Side"], url: "https://example.com")
     #expect(script.contains("click menu item 2 of menu 1 of menu bar item 3 of menu bar 1"))
 }
 
