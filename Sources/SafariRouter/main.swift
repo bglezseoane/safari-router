@@ -1,7 +1,7 @@
 import AppKit
 import RouterCore
 
-let version = "0.1.0"
+let version = "0.1.1"
 
 /// Debug entry points, for checking the Safari automation from a terminal:
 ///   SafariRouter --profiles
