@@ -77,11 +77,34 @@ private func plainReason(_ action: Action) -> String? {
     #expect(try #require(plainReason(action)).contains("fallback"))
 }
 
-@Test func fileURLIsPlainSilently() {
+/// Opened plainly, a local file lands in whatever Safari window is in front,
+/// a private or another profile's one included, so it goes to the fallback.
+@Test func fileURLOpensFallback() {
     let action = decide(
         url: url("file:///tmp/a.html"), config: .success(config), profiles: profiles,
         override: nil)
-    #expect(action == .plain(reason: ""))
+    #expect(action == .open(.profile("Personal"), via: .fallback))
+}
+
+@Test func fileURLHonoursPicker() {
+    let action = decide(
+        url: url("file:///tmp/a.html"), config: .success(config), profiles: profiles,
+        override: .privateWindow)
+    #expect(action == .open(.privateWindow, via: .picker))
+}
+
+@Test func otherSchemesArePlainSilently() {
+    for address in ["mailto:a@example.com", "ftp://example.com/a"] {
+        let action = decide(
+            url: url(address), config: .success(config), profiles: profiles, override: nil)
+        #expect(action == .plain(reason: ""))
+    }
+}
+
+@Test func routableSchemes() {
+    #expect(isRoutable(url("HTTPS://example.com")))
+    #expect(isRoutable(url("file:///tmp/a.html")))
+    #expect(!isRoutable(url("mailto:a@example.com")))
 }
 
 @Test func privateNeedsNoProfileLookup() {

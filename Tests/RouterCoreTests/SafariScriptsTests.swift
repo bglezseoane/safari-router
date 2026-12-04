@@ -111,6 +111,22 @@ private var newWindowScripts: [String] {
     }
 }
 
+/// Safari launching cold, or opening the first window of a profile, has been
+/// seen to take several seconds; a short poll gives up while it is on its way
+/// and the link then opens a second time, plainly.
+@Test func pollsWaitAtLeastTenSeconds() throws {
+    let regex = try NSRegularExpression(pattern: #"if tries > ([0-9]+) then error"#)
+    for script in allScripts {
+        let range = NSRange(script.startIndex..., in: script)
+        let matches = regex.matches(in: script, range: range)
+        #expect(!matches.isEmpty)
+        for match in matches {
+            let tries = Int(script[Range(match.range(at: 1), in: script)!])!
+            #expect(Double(tries) * 0.1 >= 10, "\(script)")
+        }
+    }
+}
+
 @Test func existingWindowChecksBothNameForms() {
     let script = SafariScripts.openInExistingWindow(profile: "Side", url: "https://example.com")
     #expect(script.contains(#"is "Side""#))

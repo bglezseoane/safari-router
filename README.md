@@ -28,7 +28,8 @@ so changes apply without restarting anything.
 }
 ```
 
-- `fallback`: the profile for links that match no rule.
+- `fallback`: the profile for links that match no rule, and for local files
+  (`file://`), which have no host to match.
 - `rules`: evaluated in order; the first match wins.
 - `target`: a profile name as shown in Safari, or `private`.
 - `pickerModifier`: the key that brings up the picker (`option`, `shift`,

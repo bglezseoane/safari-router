@@ -58,7 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
             var override: Target?
             let pickerKey = (try? config.get())?.pickerModifier ?? .option
-            if request.modifiers.contains(pickerKey.flag), url.scheme?.hasPrefix("http") == true {
+            if request.modifiers.contains(pickerKey.flag), isRoutable(url) {
                 guard let choice = await pickTarget(profiles: profiles) else {
                     Log.write("\(url.absoluteString)  →  cancelled in picker")
                     return

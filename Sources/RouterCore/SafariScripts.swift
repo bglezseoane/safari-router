@@ -16,7 +16,7 @@ public enum SafariScripts {
             set tries to 0
             repeat until (exists menu item 1 of \(fileMenu) of process "Safari")
                 set tries to tries + 1
-                if tries > 50 then error "Safari menus not available"
+                if tries > 150 then error "Safari menus not available"
                 delay 0.1
             end repeat
         end tell
@@ -91,7 +91,7 @@ public enum SafariScripts {
             set tries to 0
             repeat until target is not missing value
                 set tries to tries + 1
-                if tries > 30 then error "Safari did not open a new window"
+                if tries > 100 then error "Safari did not open a new window"
                 delay 0.1
                 repeat with w in windows
                     try

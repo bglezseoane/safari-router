@@ -14,14 +14,18 @@ public enum Action: Equatable, Sendable {
     case plain(reason: String)
 }
 
+/// Whether the URL is one Safari opens in a window of its own: a web page or a
+/// local file. Anything else (mail, other apps) is passed on untouched.
+public func isRoutable(_ url: URL) -> Bool {
+    ["http", "https", "file"].contains(url.scheme?.lowercased() ?? "")
+}
+
 /// Decides what to do with a URL. `override` is the picker's choice and wins
 /// over the rules; `profiles` are the ones Safari currently has.
 public func decide(
     url: URL, config: Result<Config, ConfigError>, profiles: [String], override: Target?
 ) -> Action {
-    guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
-        return .plain(reason: "")
-    }
+    guard isRoutable(url) else { return .plain(reason: "") }
 
     let target: Target
     let origin: Origin
