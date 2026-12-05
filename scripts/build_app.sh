@@ -13,12 +13,18 @@ INSTALLED="/Applications/Safari Router.app"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
 
 # SwiftPM cannot build two architectures at once without Xcode, so each one
-# is built on its own and the binaries are merged.
+# is built on its own and the binaries are merged. Each binary is copied out
+# right away: with the Xcode toolchain both triples share one output path.
+SLICES="build/slices"
+rm -rf "${SLICES}"
+mkdir -p "${SLICES}"
 BINARIES=()
 for ARCH in arm64 x86_64; do
     TRIPLE="${ARCH}-apple-macosx14.0"
     swift build -c release --triple "${TRIPLE}"
-    BINARIES+=("$(swift build -c release --triple "${TRIPLE}" --show-bin-path)/SafariRouter")
+    cp "$(swift build -c release --triple "${TRIPLE}" --show-bin-path)/SafariRouter" \
+        "${SLICES}/SafariRouter-${ARCH}"
+    BINARIES+=("${SLICES}/SafariRouter-${ARCH}")
 done
 
 rm -rf "${APP}"
